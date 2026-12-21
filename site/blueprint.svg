@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 166" fill="none" stroke="#90b5d1" stroke-width="1.2">
-<defs><g id="rim"><ellipse rx="20" ry="33"/><ellipse rx="16" ry="28"/><path d="M0-33h14a20 33 0 0 1 0 66H0"/><path d="M14-33l6 4v58l-6 4" stroke-width=".6"/></g></defs>
-<g transform="translate(48 112) rotate(-29)">
-<use href="#rim"/><path d="M20 29h127m-127-58h12m60 0h55M19 29a18 29 0 0 0 0-58M147 29a18 29 0 0 0 0-58"/>
-<path d="M33-29 12-51m82 22L49-74M33-29Q65-14 94-29"/>
-<use href="#rim" transform="translate(28 -75) rotate(52) scale(.8)"/>
-<path stroke-dasharray="6 4" d="M-32 0h214M15-98 91 0M0 32v27m147-26v26"/>
-<path d="M-4 49h155M-4 53l8-8m139 8 8-8"/>
-</g></svg>

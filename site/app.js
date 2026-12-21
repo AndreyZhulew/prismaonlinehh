@@ -1,10 +1,3 @@
-const variant = Number(new URLSearchParams(location.search).get("v"));
-const brands = ["Стык", "Поток", "Калибр", "Фитинг", "Магистраль"];
-const view =
-  Number.isInteger(variant) && variant >= 1 && variant <= 5 ? variant : 1;
-document.body.className = "v" + view;
-document.querySelector("#brand").textContent = brands[view - 1];
-document.title = "Заявка № 853933 · " + brands[view - 1];
 const $ = (s) => document.querySelector(s);
 const write = (s, t) => ($(s).textContent = t);
 const money = (k) => new Intl.NumberFormat("ru-RU").format(k / 100) + " ₽";
