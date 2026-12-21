@@ -1,0 +1,2 @@
+<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><defs><g id="pipe"><path d="M19 6h10v36H19zM16 1h16v4H16zm0 42h16v4H16z"/></g></defs>
+<g transform="rotate(45 24 24)"><use href="#pipe" fill="#8397ac"/><path fill="white" d="M19 17h10v14H19z"/><use href="#pipe" transform="rotate(90 24 24)" fill="#ec5d20"/></g></svg>

@@ -1,3 +1,10 @@
+const variant = Number(new URLSearchParams(location.search).get("v"));
+const brands = ["Стык", "Поток", "Калибр", "Фитинг", "Магистраль"];
+const view =
+  Number.isInteger(variant) && variant >= 1 && variant <= 5 ? variant : 1;
+document.body.className = "v" + view;
+document.querySelector("#brand").textContent = brands[view - 1];
+document.title = "Заявка № 853933 · " + brands[view - 1];
 const $ = (s) => document.querySelector(s);
 const write = (s, t) => ($(s).textContent = t);
 const money = (k) => new Intl.NumberFormat("ru-RU").format(k / 100) + " ₽";
@@ -21,7 +28,6 @@ function start(data) {
   write("h1", "Заявка № " + data.number);
   write("#company span", payer.name);
   for (const [title, value] of Object.entries({
-    Организация: payer.name,
     ИНН: payer.inn,
     КПП: payer.kpp,
     Адрес: payer.address,
@@ -30,6 +36,7 @@ function start(data) {
     add($("dl"), "dt", title);
     add($("dl"), "dd", value);
   }
+  write("#details", payer.name);
   $("#company").disabled = false;
   $("#company").onclick = () => $("dialog").showModal();
   const stages = [
@@ -50,7 +57,8 @@ function start(data) {
       "После поступления оплаты передали 9 позиций в доставку. Тройник не вошёл в заказ. От вас ничего не требуется.",
     ],
   ];
-  let stage, filter;
+  let stage = 1,
+    filter;
   const buttons = [...document.querySelectorAll(".tabs button")];
   function render() {
     const query = $("input").value.trim().toLowerCase();
@@ -75,11 +83,15 @@ function start(data) {
         continue;
       const row = body.insertRow();
       const cell = row.insertCell();
-      const product = add(cell, "div", "");
+      const product = add(cell, "button", "");
+      product.className = "product";
+      product.setAttribute("aria-haspopup", "dialog");
+      row.onclick = () => openItem(item, ready, stage);
+
       const icon = add(product, "i", "");
-      icon.className = "part p" + item.id;
+      icon.className = ready ? "part p" + item.id : "part missing";
       icon.setAttribute("aria-hidden", "true");
-      const names = add(product, "div", "");
+      const names = add(product, "span", "");
       add(
         names,
         "b",
@@ -118,7 +130,10 @@ function start(data) {
     $("#empty").hidden = body.rows.length > 0;
   }
   function update() {
-    stage = $("select").selectedIndex;
+    write("#trigger", options[stage].textContent);
+    options.forEach((b, i) =>
+      b.setAttribute("aria-pressed", String(i === stage)),
+    );
     filter = 0;
     $("input").value = "";
     write("#heading", stages[stage][0]);
@@ -167,9 +182,49 @@ function start(data) {
       }),
   );
   $("input").oninput = render;
-  $("select").onchange = update;
+  const options = [...document.querySelectorAll("#choices button")];
+  const trigger = $("#trigger"),
+    menu = $("#choices");
+  function toggle(on) {
+    menu.inert = !on;
+    trigger.setAttribute("aria-expanded", String(on));
+    if (on) options[stage].focus({ preventScroll: true });
+  }
+  trigger.onclick = () => toggle(menu.inert);
+  options.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        stage = i;
+        toggle(false);
+        trigger.focus();
+        update();
+      }),
+  );
+  $(".picker").onkeydown = (e) => {
+    if (e.key === "Escape") {
+      toggle(false);
+      trigger.focus();
+    }
+    if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+      e.preventDefault();
+      if (menu.inert) return toggle(true);
+      options[
+        (options.indexOf(document.activeElement) +
+          (e.key === "ArrowDown" ? 1 : 3)) %
+          4
+      ].focus();
+    }
+  };
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".picker")) toggle(false);
+  });
+  $(".picker").onfocusout = (e) => {
+    if (e.relatedTarget && !$(".picker").contains(e.relatedTarget))
+      toggle(false);
+  };
+
   update();
-  $("select").disabled = false;
+  trigger.disabled = false;
   $("#loading").hidden = true;
   $("#desk").hidden = false;
 }
@@ -179,3 +234,72 @@ fetch("materials/order.json")
   .catch(() =>
     write("#loading", "Не удалось загрузить заявку. Обновите страницу."),
   );
+
+function openItem(item, ready, stage) {
+  const d = $("#goods");
+  write(
+    "#goods .kicker",
+    ready ? "Артикул " + item.supplierSku : "Позиция № " + item.id,
+  );
+  write("#product-name", ready ? item.supplierName : item.clientName);
+  $("#goods i").className = ready ? "part p" + item.id : "part missing";
+  const list = $("#goods dl");
+  list.replaceChildren();
+  const fields = ready
+    ? {
+        "В заявке": item.clientName,
+        Количество: item.quantity + " " + item.unit,
+        "Цена за единицу": money(item.unitPriceKopecks),
+        Сумма: money(item.lineTotalKopecks),
+        Отгрузка: stage === 3 ? "Отгружено" : item.shippingEta,
+      }
+    : {
+        Количество: item.quantity + " " + item.unit,
+        Подбор:
+          stage === 0
+            ? "Ожидает проверки"
+            : stage === 1
+              ? "Ищем поставщика"
+              : "Нет предложения",
+      };
+  for (const [k, v] of Object.entries(fields)) {
+    add(list, "dt", k);
+    add(list, "dd", v);
+  }
+  write(
+    "#caption",
+    ready
+      ? "Иллюстрация для примера. Внешний вид может отличаться."
+      : "Позиция не включена в сумму счёта.",
+  );
+  d.showModal();
+}
+document.querySelectorAll("dialog").forEach((d) => {
+  function dismiss() {
+    if (d.classList.contains("closing")) return;
+    d.classList.add("closing");
+    setTimeout(
+      () => {
+        d.close();
+        d.classList.remove("closing");
+      },
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 170,
+    );
+  }
+  d.querySelector("button").onclick = dismiss;
+  d.oncancel = (e) => {
+    e.preventDefault();
+    dismiss();
+  };
+  d.onclick = (e) => {
+    const b = d.getBoundingClientRect();
+    if (
+      e.target === d &&
+      (e.clientX < b.left ||
+        e.clientX > b.right ||
+        e.clientY < b.top ||
+        e.clientY > b.bottom)
+    )
+      dismiss();
+  };
+});
