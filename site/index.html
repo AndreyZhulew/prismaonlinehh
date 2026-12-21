@@ -9,42 +9,46 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Заявка № 853933 · Снаб</title>
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="app.js"></script>
+    <title>Заявка № 853933 · Планета Труб</title>
+    <link rel="icon" href="joint.svg" />
+    <link rel="stylesheet" href="style.css?rev=3" />
+    <script defer src="app.js?rev=2"></script>
   </head>
   <body>
     <header>
       <div class="wrap bar">
         <strong
-          ><svg viewBox="0 0 36 36" width="36" aria-hidden="true">
-            <path
-              fill="#285afa"
-              d="M1 9 18 0 35 9 18 18ZM1 13 18 22 35 13V20L18 29 1 20Z"
-            />
-            <path fill="#91aeff" d="M1 24 18 33 35 24V28L18 36 1 28Z" /></svg
-          >Снаб</strong
+          ><img width="42" height="42" src="joint.svg" alt="" /><span id="brand"
+            >Планета Труб</span
+          ></strong
         ><span>Кабинет покупателя</span
         ><button id="company" disabled>
           <svg viewBox="0 0 24 24">
             <path
               d="M3 21h18M5 21V3h10v18m0-12h5v12M8 7h4M8 11h4m-4 4h4"
             /></svg
-          ><span>Покупатель</span>⌄
+          ><span>Покупатель</span>
         </button>
       </div>
     </header>
     <main class="wrap">
       <div class="bar lead">
         <h1>Заявка № 853933</h1>
-        <label
-          >Демо<select disabled aria-label="Демонстрация этапа">
-            <option>Получена</option>
-            <option selected>Подбор товаров</option>
-            <option>Предложение готово</option>
-            <option>Отгружено</option>
-          </select></label
-        >
+        <div class="picker">
+          <span>Демо</span
+          ><button
+            id="trigger"
+            aria-expanded="false"
+            aria-controls="choices"
+            disabled
+          >
+            Подбор товаров
+          </button>
+          <div id="choices" inert>
+            <button>Получена</button><button>Подбор товаров</button
+            ><button>Предложение готово</button><button>Отгружено</button>
+          </div>
+        </div>
       </div>
       <p id="loading" role="status">Загружаем заявку…</p>
       <div id="desk" hidden>
@@ -54,7 +58,7 @@
               <h2 id="heading"></h2>
               <p id="message"></p>
             </div>
-            <img src="box.svg" alt="" />
+
             <ol>
               <li>Получена</li>
               <li>Подбор</li>
@@ -105,10 +109,18 @@
       </div>
     </main>
     <dialog aria-labelledby="details">
-      <form method="dialog"><button aria-label="Закрыть">×</button></form>
-      <h2 id="details">Покупатель и плательщик</h2>
+      <button class="close" aria-label="Закрыть">×</button>
+      <small class="kicker">Покупатель и плательщик</small>
+      <h2 id="details"></h2>
       <dl></dl>
-      <small>Учебные реквизиты</small>
+      <small>Учебные реквизиты · Не для оплаты</small>
+    </dialog>
+    <dialog id="goods" aria-labelledby="product-name">
+      <button class="close" aria-label="Закрыть">×</button
+      ><small class="kicker"></small><i class="part" aria-hidden="true"></i>
+      <h2 id="product-name"></h2>
+      <dl></dl>
+      <small id="caption"></small>
     </dialog>
   </body>
 </html>
