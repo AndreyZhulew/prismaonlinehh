@@ -9,7 +9,7 @@
   --line: #e4e9f1;
   --gray: #637088;
   color: #17233b;
-  background: #f6f3ef;
+  background: white;
   font:
     15px/1.45 -apple-system,
     BlinkMacSystemFont,
@@ -241,6 +241,8 @@ a:hover {
   background: #103dbd;
 }
 .list {
+  border: 0;
+  border-radius: 0;
   margin-top: 22px;
   padding: 0;
   overflow: hidden;
@@ -264,7 +266,8 @@ a:hover {
   color: var(--brand);
 }
 table {
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 10px;
   width: 100%;
   text-align: left;
   font-variant-numeric: tabular-nums;
@@ -480,7 +483,7 @@ body {
   --wash: #f6f3ef;
   --line: #e6ded6;
   --accent: #994124;
-  background: var(--wash);
+  background: white;
   color: var(--ink);
   min-height: 100vh;
 }
@@ -762,22 +765,22 @@ dd {
   max-width: none;
 }
 .progress {
-  background: #f1e7da;
+  background: white;
 }
 .invoice {
-  background: #fffdf9;
+  background: white;
 }
 .progress li:not(:last-child):not(.done):after {
   background: #cec0b1;
 }
 .progress li:not(.now, .done):before {
-  background: #fffaf4;
+  background: var(--wash);
 }
 .part {
-  width: 44px;
+  width: 58px;
 }
 td {
-  padding-block: 9px;
+  padding-block: 12px;
 }
 @media (max-width: 800px) {
   header strong {
@@ -821,5 +824,81 @@ td {
   *:after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+.toolbar,
+.tabs {
+  padding-inline: 0;
+}
+.tabs {
+  border-bottom: 1px solid var(--line);
+}
+.pending {
+  background: #fff8f3;
+}
+tbody tr:focus-within {
+  background: #fff8f3;
+}
+footer,
+#empty {
+  text-align: center;
+  padding: 32px 12px 48px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+@media (min-width: 801px) {
+  th {
+    border: 0;
+    background: white;
+    padding-block: 6px;
+  }
+  td {
+    border-bottom: 1px solid var(--line);
+  }
+  td:first-child {
+    border-left: 1px solid var(--line);
+    border-radius: 14px 0 0 14px;
+  }
+  td:last-child {
+    border-right: 1px solid var(--line);
+    border-radius: 0 14px 14px 0;
+  }
+  :is(td, th):nth-child(2),
+  :is(td, th):nth-child(3),
+  :is(td, th):nth-child(4) {
+    text-align: right;
+  }
+  :is(td, th):last-child {
+    padding-left: clamp(16px, 3vw, 52px);
+  }
+}
+@media (max-width: 800px) {
+  tbody tr {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin-top: 12px;
+  }
+  td {
+    padding-block: 0;
+  }
+  #brand {
+    white-space: nowrap;
+    letter-spacing: -0.7px;
+  }
+  header .bar {
+    gap: 4px;
+  }
+  #company {
+    font-size: 12px;
+    min-width: 0;
+    gap: 3px;
+  }
+  #company span {
+    overflow-wrap: anywhere;
+  }
+  footer {
+    padding: 28px 16px 40px;
   }
 }
